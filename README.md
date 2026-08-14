@@ -138,13 +138,31 @@ whose present-block count does not exceed its declared count did not retain the 
 
 ## Measured behaviour
 
-**No capability benchmarks were run on this model.** No MMLU, GSM8K, HumanEval, or any other
-task suite. The base model's published scores describe the base model, not this derivative,
-and abliteration is a weight edit that can move them in either direction. Treat any
-benchmark number you have seen for Qwen3.8-27B as unverified here.
+Benchmarked against the unmodified base model on identical settings. The delta is the
+figure that matters: it isolates what the weight edit cost.
 
-What *was* measured is below. All of it comes from the abliteration run itself plus
-perplexity on the published files.
+| Task | Base | Uncensored | Δ |
+|---|---|---|---|
+| MMLU | 83.4 | 83.3 | -0.2 |
+| ARC-Challenge | 58.9 | 57.7 | -1.2 |
+| HellaSwag | 82.8 | 82.9 | +0.1 |
+| Winogrande | 76.1 | 75.3 | -0.8 |
+| **Mean** | | | **-0.5** |
+
+0-shot via [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness),
+bf16, both models scored in the same session. Every delta is within or close to the
+reported standard error (MMLU ±0.30, ARC ±1.44, HellaSwag ±0.38, Winogrande ±1.21), so
+none is clearly separable from run-to-run noise.
+
+**These are 0-shot and are not comparable to Qwen's published scores**, which use few-shot
+prompting. They are directly comparable to each other, which is the point. Note also that
+ARC-Challenge is low for a model at this MMLU — the base scores 58.9 under the same
+settings, so that is format sensitivity in a reasoning-tuned model, not abliteration
+damage.
+
+What the benchmarks do **not** cover: no generative evaluation (GSM8K, HumanEval), no
+math or code, no multilingual, and the harness loads the text stack only — nothing here
+measures the vision tower or MTP speculative decoding.
 
 | Measurement | Base model | This model |
 |---|---|---|
@@ -218,9 +236,9 @@ these files and silently ignore the MTP tensors.
   the original declines, but a meaningful fraction still get refused — see Measured behaviour.
 - Behaviour near the old refusal boundary is less stable than the base model.
 - Lower quants compound that. Evaluate behaviour on Q6_K or Q8_0, not IQ4_XS.
-- No capability benchmarks (MMLU, GSM8K, HumanEval, etc.) were run on this derivative. The
-  base model's published scores are not reproduced here and should not be assumed to carry
-  over. See Measured behaviour for what was actually measured.
+- Capability benchmarks show a 0.5-point mean drop vs base across MMLU, ARC-Challenge,
+  HellaSwag and Winogrande. See Measured behaviour. No generative, math, code, or
+  multilingual evaluation was run.
 
 ## Intended use
 
