@@ -37,3 +37,4 @@ _uploadtest.gguf filter=lfs diff=lfs merge=lfs -text
 Qwen3.8-27B-Uncensored-IQ4_XS.gguf filter=lfs diff=lfs merge=lfs -text
 Qwen3.8-27B-Uncensored-Q4_K_M.gguf filter=lfs diff=lfs merge=lfs -text
 Qwen3.8-27B-Uncensored-Q5_K_M.gguf filter=lfs diff=lfs merge=lfs -text
+Qwen3.8-27B-Uncensored-Q6_K.gguf filter=lfs diff=lfs merge=lfs -text
