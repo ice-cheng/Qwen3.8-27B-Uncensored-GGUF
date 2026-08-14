@@ -44,3 +44,4 @@ Qwen3.8-27B-Uncensored-noMTP-IQ4_XS.gguf filter=lfs diff=lfs merge=lfs -text
 Qwen3.8-27B-Uncensored-noMTP-Q4_K_M.gguf filter=lfs diff=lfs merge=lfs -text
 Qwen3.8-27B-Uncensored-noMTP-Q5_K_M.gguf filter=lfs diff=lfs merge=lfs -text
 Qwen3.8-27B-Uncensored-noMTP-Q6_K.gguf filter=lfs diff=lfs merge=lfs -text
+Qwen3.8-27B-Uncensored-noMTP-Q8_0.gguf filter=lfs diff=lfs merge=lfs -text
