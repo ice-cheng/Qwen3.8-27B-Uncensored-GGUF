@@ -50,3 +50,4 @@ Qwen3.8-27B-Uncensored-imatrix.dat filter=lfs diff=lfs merge=lfs -text
 Qwen3.8-27B-Uncensored-IQ2_XXS.gguf filter=lfs diff=lfs merge=lfs -text
 Qwen3.8-27B-Uncensored-noMTP-IQ2_XXS.gguf filter=lfs diff=lfs merge=lfs -text
 Qwen3.8-27B-Uncensored-IQ2_M.gguf filter=lfs diff=lfs merge=lfs -text
+Qwen3.8-27B-Uncensored-noMTP-IQ2_M.gguf filter=lfs diff=lfs merge=lfs -text
