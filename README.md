@@ -400,3 +400,34 @@ policy still apply to your use of this derivative.
 | chat | draft-mtp | 6 | 55.2 | 0.74x |
 | chat | draft-mtp | 7 | 50.2 | 0.67x |
 | chat | draft-mtp | 8 | 54.1 | 0.72x |
+
+### IQ2_M
+
+Measured on this build: NVIDIA H200 NVL, 256 generated tokens, median of 3 repetitions,
+`n_max` swept 1 to 3. The table above dates from the original release and its hardware is
+not recorded, so compare the ratios rather than the absolute rates.
+
+| prompt | spec_type | n_max | tok/s | vs baseline |
+|---|---|---|---|---|
+| prose | none | - | 75.4 | 1.00x |
+| prose | draft-mtp | 1 | 85.2 | 1.13x |
+| prose | draft-mtp | 2 | 83.2 | 1.10x |
+| prose | draft-mtp | 3 | 77.4 | 1.03x |
+| code | none | - | 75.5 | 1.00x |
+| code | draft-mtp | 1 | 95.8 | 1.27x |
+| code | draft-mtp | 2 | 99.8 | 1.32x |
+| code | draft-mtp | 3 | 96.0 | 1.27x |
+| chat | none | - | 75.3 | 1.00x |
+| chat | draft-mtp | 1 | 87.4 | 1.16x |
+| chat | draft-mtp | 2 | 81.3 | 1.08x |
+| chat | draft-mtp | 3 | 78.4 | 1.04x |
+
+The MTP head survives 2-bit quantization because it is pinned to `q8_0` rather than
+quantized with the rest of the stack, so speculative decoding still pays here.
+
+Pairing `noMTP-IQ2_M` with the published `draft-Q8_0` reaches 97.7 tok/s on the prose prompt
+at `n_max` 2, or 1.30x, which beats the fused file on that prompt. The reason is that the
+fused MTP head shares the low-bit `token_embd` (q4_K) and `output` (Q5_K) tensors with the
+main model, while the standalone draft carries its own Q8_0 copies. The split setup needs
+13.3 GB of weights against 10.6 GB for the fused file, so it is the better option only if
+you have the VRAM to spare.
