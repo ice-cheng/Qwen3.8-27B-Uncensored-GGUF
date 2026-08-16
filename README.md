@@ -22,7 +22,7 @@ tags:
 Uncensored [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B), published as GGUF
 quantizations with the multi-token prediction (MTP) head retained and verified.
 
-Refusal behaviour has been **substantially reduced**, not eliminated — see Measured
+Refusal behaviour has been **substantially reduced**, not eliminated. See Measured
 behaviour for the numbers. Capabilities, training data, and architecture are otherwise
 unchanged.
 
