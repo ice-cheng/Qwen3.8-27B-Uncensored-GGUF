@@ -282,7 +282,7 @@ figure that matters: it isolates what the weight edit cost.
 
 0-shot via [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness),
 bf16, both models scored in the same session. Every delta is within or close to the
-reported standard error (MMLU ±0.30, ARC ±1.44, HellaSwag ±0.38, Winogrande ±1.21), so
+reported standard error (MMLU +/- 0.30, ARC +/- 1.44, HellaSwag +/- 0.38, Winogrande +/- 1.21), so
 none is clearly separable from run-to-run noise.
 
 **These are 0-shot and are not comparable to Qwen's published scores**, which use few-shot
