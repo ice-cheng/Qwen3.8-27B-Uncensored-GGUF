@@ -51,8 +51,8 @@ unchanged.
 | Family | Files | Use when |
 |---|---|---|
 | Fused | `Qwen3.8-27B-Uncensored-<QUANT>.gguf` | One file. MTP rides inline as a built-in draft. |
-| Target + draft | `Qwen3.8-27B-Uncensored-noMTP-<QUANT>.gguf` + `mtp-*-Q8_0.gguf` | Your runtime wants an explicit `--model-draft`. |
-| Vision | `mmproj-*-f16.gguf` | Image input, if the base model ships a vision tower. |
+| Target + draft | `Qwen3.8-27B-Uncensored-noMTP-<QUANT>.gguf` + `Qwen3.8-27B-Uncensored-draft-Q8_0.gguf` | Your runtime wants an explicit `--model-draft`. |
+| Vision | `Qwen3.8-27B-Uncensored-vision-f16.gguf` | Image input, if the base model ships a vision tower. |
 
 The draft head stays at Q8_0 in every configuration. It is small relative to the target, and
 quantizing it harder costs draft acceptance rate for almost no disk saving.
@@ -163,6 +163,18 @@ across all 866 tensors.
 The floor here is IQ2_M at 10.6 GB. If you want something smaller, or a type that is not
 published, the imatrix above lets you build it.
 
+You will need the f16 GGUF, which is not published here because it is 54 GB. Build it from
+the bf16 weights, which are public:
+
+```bash
+hf download JonathanColetti/Qwen3.8-27B-Uncensored --local-dir Qwen3.8-27B-Uncensored
+python convert_hf_to_gguf.py Qwen3.8-27B-Uncensored \
+  --outfile Qwen3.8-27B-Uncensored-f16.gguf --outtype f16
+```
+
+Add `--no-mtp` to that command for the `noMTP` variant. The MTP shard is already grafted
+into the bf16 repo, so nothing needs restoring first.
+
 **The MTP block must be pinned.** Because the imatrix has no `blk.64` entries, and because
 IQ3_XXS, IQ2_XXS, IQ2_S and IQ2_M require per-tensor importance data, a fused low-bit build
 without a pin does not merely degrade the draft head. `llama-quantize` refuses to run at all.
@@ -218,7 +230,7 @@ Target plus explicit draft:
 ```bash
 llama-server -m Qwen3.8-27B-Uncensored-noMTP-Q4_K_M.gguf \
   --spec-type draft-mtp \
-  --model-draft mtp-Qwen3.8-27B-Uncensored-draft-Q8_0.gguf \
+  --model-draft Qwen3.8-27B-Uncensored-draft-Q8_0.gguf \
   -ngl 99 -c 8192
 ```
 
