@@ -46,13 +46,14 @@ unchanged.
 - imatrix is computed directly from the f16, not from an intermediate quantization, so
   calibration sees the real weights.
 
-## What's here
+## Whats here
 
 | Family | Files | Use when |
 |---|---|---|
 | Fused | `Qwen3.8-27B-Uncensored-<QUANT>.gguf` | One file. MTP rides inline as a built-in draft. |
 | Target + draft | `Qwen3.8-27B-Uncensored-noMTP-<QUANT>.gguf` + `Qwen3.8-27B-Uncensored-draft-Q8_0.gguf` | Your runtime wants an explicit `--model-draft`. |
 | Vision | `Qwen3.8-27B-Uncensored-vision-f16.gguf` | Image input, if the base model ships a vision tower. |
+| MTP Head for llama server | `Qwen3.8-27B-Uncensored-draft-Q8_0.gguf` | MTP head for llama-server, specifically for the flag `--model-draft`
 
 The draft head stays at Q8_0 in every configuration. It is small relative to the target, and
 quantizing it harder costs draft acceptance rate for almost no disk saving.
@@ -158,7 +159,7 @@ Provenance is checkable rather than asserted: re-quantizing the f16 to Q4_K_M wi
 reproduces the published `Qwen3.8-27B-Uncensored-Q4_K_M.gguf` to byte-identical tensors
 across all 866 tensors.
 
-## Building other low-bit quants yourself
+## Building other low bit quants yourself
 
 The floor here is IQ2_M at 10.6 GB. If you want something smaller, or a type that is not
 published, the imatrix above lets you build it.
