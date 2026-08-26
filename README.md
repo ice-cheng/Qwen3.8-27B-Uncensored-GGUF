@@ -51,12 +51,16 @@ unchanged.
 | Family | Files | Use when |
 |---|---|---|
 | Fused | `Qwen3.8-27B-Uncensored-<QUANT>.gguf` | One file. MTP rides inline as a built-in draft. |
-| Target + draft | `Qwen3.8-27B-Uncensored-noMTP-<QUANT>.gguf` + `Qwen3.8-27B-Uncensored-draft-Q8_0.gguf` | Your runtime wants an explicit `--model-draft`. |
-| Vision | `Qwen3.8-27B-Uncensored-vision-f16.gguf` | Image input, if the base model ships a vision tower. |
-| MTP Head for llama server | `Qwen3.8-27B-Uncensored-draft-Q8_0.gguf` | MTP head for llama-server, specifically for the flag `--model-draft`
+| Target + draft | `Qwen3.8-27B-Uncensored-noMTP-<QUANT>.gguf` + `Qwen3.8-27B-Uncensored-draft-<QUANT>.gguf` | Your runtime wants an explicit `--model-draft`. |
+| Vision | `Qwen3.8-27B-Uncensored-vision-f16.gguf` or `Qwen3.8-27B-Uncensored-vision-bf16.gguf` | Image input, if the base model ships a vision tower. |
+| MTP Head for llama server | `Qwen3.8-27B-Uncensored-draft-<QUANT>.gguf` | MTP head for llama-server, specifically for the flag `--model-draft`
 
-The draft head stays at Q8_0 in every configuration. It is small relative to the target, and
-quantizing it harder costs draft acceptance rate for almost no disk saving.
+The draft head ships at Q8_0 and Q4_0, the same weights at two precisions. Q8_0 is the
+default and is what the speculative decoding tables below were measured with. Q4_0 saves
+1.5 GB for tight VRAM budgets, and its acceptance rate has not been measured here.
+
+Both vision files carry the same projector, 334 tensors either way, differing only in float
+format.
 
 ## Overview
 
@@ -83,6 +87,7 @@ quantizing it harder costs draft acceptance rate for almost no disk saving.
 | `Qwen3.8-27B-Uncensored-Q5_K_M.gguf` | 19.5 GB | yes | PPL = 7.1573 +/- 0.25055 |
 | `Qwen3.8-27B-Uncensored-Q6_K.gguf` | 22.4 GB | yes | PPL = 7.1689 +/- 0.25149 |
 | `Qwen3.8-27B-Uncensored-Q8_0.gguf` | 29.0 GB | yes | PPL = 7.1764 +/- 0.25195 |
+| `Qwen3.8-27B-Uncensored-draft-Q4_0.gguf` | 1.7 GB | - | - |
 | `Qwen3.8-27B-Uncensored-draft-Q8_0.gguf` | 3.2 GB | - | - |
 | `Qwen3.8-27B-Uncensored-noMTP-IQ2_M.gguf` | 10.2 GB | no | PPL = 7.8581 +/- 0.27481 |
 | `Qwen3.8-27B-Uncensored-noMTP-IQ4_XS.gguf` | 15.1 GB | no | - |
@@ -90,6 +95,8 @@ quantizing it harder costs draft acceptance rate for almost no disk saving.
 | `Qwen3.8-27B-Uncensored-noMTP-Q5_K_M.gguf` | 19.2 GB | no | - |
 | `Qwen3.8-27B-Uncensored-noMTP-Q6_K.gguf` | 22.1 GB | no | - |
 | `Qwen3.8-27B-Uncensored-noMTP-Q8_0.gguf` | 28.6 GB | no | - |
+| `Qwen3.8-27B-Uncensored-vision-bf16.gguf` | 0.9 GB | - | - |
+| `Qwen3.8-27B-Uncensored-vision-f16.gguf` | 0.9 GB | - | - |
 | `Qwen3.8-27B-Uncensored-imatrix.dat` | 13.6 MB | - | - |
 
 ## Perplexity
