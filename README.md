@@ -264,12 +264,12 @@ Verify afterwards that the block survived, rather than assuming it did:
 python quantize.py inspect Qwen3.8-27B-Uncensored-IQ2_XXS.gguf   # expect 65/65, has_mtp: true
 ```
 
-> **2-bit warning.** IQ2_M is the most degraded file in this repo, and anything you build
+> **2 bit warning.** IQ2_M is the most degraded file in this repo, and anything you build
 > below it will be worse. Expect the loss to land hardest on the thing this model is used
 > for. Behaviour near the old refusal boundary is already its least stable property (see
-> Caveats that matter), and 2-bit compounds exactly that. Perplexity will tell you the model
+> Caveats that matter), and 2 bit compounds exactly that. Perplexity will tell you the model
 > is not broken. It will not tell you the refusal boundary still behaves the way it does at
-> Q6_K, and nothing in this repo measures that at 2-bit.
+> Q6_K, and nothing in this repo measures that at 2 bit.
 
 ### Third party quants
 
