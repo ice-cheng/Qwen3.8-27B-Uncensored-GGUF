@@ -126,6 +126,63 @@ llama-perplexity -m Qwen3.8-27B-Uncensored-IQ2_M.gguf \
   -f calibration.txt -ngl 99 --chunks 20
 ```
 
+### Baseline against the unmodified base model
+
+Every row above is this model, so that table shows what quantization costs and nothing more.
+It does not show what the abliteration costs. That needs the unmodified base model run on the
+same harness, which is what follows.
+
+| Model | File | PPL (wikitext-2) | vs base bf16 |
+|---|---|---|---|
+| Qwen/Qwen3.8-27B | `Qwen3.8-27B-BF16.gguf` | 6.5129 +/- 0.04209 | baseline |
+| Qwen/Qwen3.8-27B | `Qwen3.8-27B-Q8_0.gguf` | 6.5122 +/- 0.04208 | -0.0007 |
+| This model | `Qwen3.8-27B-Uncensored-BF16.gguf` (not shipped) | 6.5563 +/- 0.04248 | +0.0434 |
+
+Base files come from [`ggml-org/Qwen3.8-27B-GGUF`](https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF).
+The bf16 GGUF of this model was converted locally from the published bf16 weights and is not
+shipped here, for the same reason the f16 is not.
+
+The weight edit costs 0.0434 perplexity, about 0.7% relative. Measured as a paired difference
+over the same tokens rather than as two independent runs, the gap is 0.0437 +/- 0.0163, so it
+is a real cost rather than noise. The base Q8_0 row is the control: it lands 0.0007 from the
+base bf16, well below the gap being reported.
+
+Distribution overlap was measured directly rather than inferred from the perplexity gap:
+
+| | |
+|---|---|
+| Mean KL divergence, base bf16 against this model at bf16 | 0.0141 +/- 0.0025 |
+| Maximum KL divergence | 19.956 |
+| Same top token | 96.72% |
+| Tokens compared | 20480 |
+
+This is a different measurement from the first token KL under Measured behaviour, which is
+the figure Heretic optimizes against. This one runs over ordinary corpus text and covers
+every position, not just the first.
+
+### How the baseline was measured
+
+One session, one machine, one binary, the same corpus file and the same settings for every
+row, with each model fully offloaded:
+
+```bash
+llama-perplexity -m Qwen3.8-27B-BF16.gguf \
+  -f calibration.txt -c 2048 -b 2048 -ngl 99
+```
+
+| | |
+|---|---|
+| Corpus | `calibration.txt`, byte identical to the file under Importance matrix, md5 `d998c24b049cf7c009dbf2672da70b5a` |
+| Coverage | whole file, 145 chunks of 2048 tokens |
+| Built with | llama.cpp `a94d563ed` |
+| Hardware | NVIDIA H200 NVL, full offload at `-ngl 99` |
+
+**These numbers do not line up with the table above.** That table stops at 20 chunks and this
+one reads the whole file, so the two cover different amounts of text and cannot be compared
+directly. Rows within each table are comparable to each other. The whole file run carries a
+standard error of roughly 0.042 against 0.25 for the 20 chunk run, which is why a gap this
+small is worth reporting at all.
+
 Perplexity detects gross quantization damage and nothing else. It does not measure
 reasoning, code, multilingual ability, or refusal behaviour. See Caveats that matter.
 
