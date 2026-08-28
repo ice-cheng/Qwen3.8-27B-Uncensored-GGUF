@@ -197,7 +197,8 @@ reasoning, code, multilingual ability, or refusal behaviour. See Caveats that ma
 `Qwen3.8-27B-Uncensored-imatrix.dat` is the importance matrix every quantization in this
 repo was built with. All twelve of the `IQ2_M`, `IQ4_XS`, `Q4_K_M`, `Q5_K_M`, `Q6_K` and
 `Q8_0` files, fused and `noMTP` alike, record it in their own metadata. The standalone
-`draft-Q8_0` head and the `vision-f16` projector do not, because neither was built with one.
+`draft-Q8_0` head and the `mmproj-Qwen3.8-27B-Uncensored-F16.gguf` projector do not,
+because neither was built with one.
 
 It is published so the files here can be reproduced, and so you can build quants that are
 not in this repo.
