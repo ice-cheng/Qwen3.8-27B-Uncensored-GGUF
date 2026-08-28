@@ -52,15 +52,15 @@ unchanged.
 |---|---|---|
 | Fused | `Qwen3.8-27B-Uncensored-<QUANT>.gguf` | One file. MTP rides inline as a built-in draft. |
 | Target + draft | `Qwen3.8-27B-Uncensored-noMTP-<QUANT>.gguf` + `Qwen3.8-27B-Uncensored-draft-<QUANT>.gguf` | Your runtime wants an explicit `--model-draft`. |
-| Vision | `Qwen3.8-27B-Uncensored-vision-f16.gguf` or `Qwen3.8-27B-Uncensored-vision-bf16.gguf` | Image input, if the base model ships a vision tower. |
+| Vision | `mmproj-Qwen3.8-27B-Uncensored-F16.gguf` | Image input with a compatible vision runtime. |
 | MTP Head for llama server | `Qwen3.8-27B-Uncensored-draft-<QUANT>.gguf` | MTP head for llama-server, specifically for the flag `--model-draft`
 
 The draft head ships at Q8_0 and Q4_0, the same weights at two precisions. Q8_0 is the
 default and is what the speculative decoding tables below were measured with. Q4_0 saves
 1.5 GB for tight VRAM budgets, and its acceptance rate has not been measured here.
 
-Both vision files carry the same projector, 334 tensors either way, differing only in float
-format.
+The F16 vision projector uses the standard `mmproj` prefix for automatic discovery by
+compatible runtimes.
 
 ## Overview
 
@@ -95,8 +95,7 @@ format.
 | `Qwen3.8-27B-Uncensored-noMTP-Q5_K_M.gguf` | 19.2 GB | no | - |
 | `Qwen3.8-27B-Uncensored-noMTP-Q6_K.gguf` | 22.1 GB | no | - |
 | `Qwen3.8-27B-Uncensored-noMTP-Q8_0.gguf` | 28.6 GB | no | - |
-| `Qwen3.8-27B-Uncensored-vision-bf16.gguf` | 0.9 GB | - | - |
-| `Qwen3.8-27B-Uncensored-vision-f16.gguf` | 0.9 GB | - | - |
+| `mmproj-Qwen3.8-27B-Uncensored-F16.gguf` | 0.9 GB | - | - |
 | `Qwen3.8-27B-Uncensored-imatrix.dat` | 13.6 MB | - | - |
 
 ## Perplexity
@@ -283,6 +282,62 @@ harness used here, so they are not comparable to the perplexity figures in this 
 because people ask for sizes I do not ship, not as an endorsement.
 
 ## Usage
+
+### ComfyUI
+
+Tested versions:
+
+* ComfyUI commit `0a33ed6c28f926d14536235771c222f9e6d1026b`
+* ComfyUI QwenVL commit `e79582111e5835787574bcc17adc4bf4cf3a07f4`
+* llama cpp python version `0.3.48` at commit `c57b174711166b889f06a35a30af95a75db24705`
+
+```bash
+# Install ComfyUI and the QwenVL nodes
+git clone https://github.com/comfyanonymous/ComfyUI.git
+git -C ComfyUI checkout 0a33ed6c28f926d14536235771c222f9e6d1026b
+git clone https://github.com/1038lab/ComfyUI-QwenVL.git ComfyUI/custom_nodes/ComfyUI-QwenVL
+git -C ComfyUI/custom_nodes/ComfyUI-QwenVL checkout e79582111e5835787574bcc17adc4bf4cf3a07f4
+
+# Install dependencies
+uv pip install -r ComfyUI/requirements.txt
+uv pip install -r ComfyUI/custom_nodes/ComfyUI-QwenVL/requirements.txt
+CMAKE_ARGS="-DGGML_CUDA=on -DLLAMA_CPP_PYTHON_VISION=on" \
+  uv pip install \
+  "llama-cpp-python @ git+https://github.com/JamePeng/llama-cpp-python.git@c57b174711166b889f06a35a30af95a75db24705"
+
+# Download the language model and F16 vision projector
+hf download JonathanColetti/Qwen3.8-27B-Uncensored-GGUF \
+  Qwen3.8-27B-Uncensored-Q4_K_M.gguf \
+  mmproj-Qwen3.8-27B-Uncensored-F16.gguf \
+  --local-dir \
+  ComfyUI/models/LLM/GGUF/JonathanColetti/Qwen3.8-27B-Uncensored-GGUF
+
+# Start ComfyUI
+cd ComfyUI
+python main.py --listen 127.0.0.1 --port 8188
+```
+
+Add the model to `ComfyUI/custom_nodes/ComfyUI-QwenVL/custom_models.json`:
+
+```json
+{
+  "hf_models": {},
+  "gguf_models": {
+    "Qwen3.8 27B Uncensored Q4 K M": {
+      "author": "JonathanColetti",
+      "repo_name": "Qwen3.8-27B-Uncensored-GGUF",
+      "repo_id": "JonathanColetti/Qwen3.8-27B-Uncensored-GGUF",
+      "model_files": [
+        "Qwen3.8-27B-Uncensored-Q4_K_M.gguf"
+      ]
+    }
+  }
+}
+```
+
+The projector is discovered automatically because its filename starts with `mmproj`.
+
+### llama cpp
 
 ```bash
 llama-server -m Qwen3.8-27B-Uncensored-Q4_K_M.gguf \
