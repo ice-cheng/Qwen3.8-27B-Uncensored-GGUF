@@ -20,26 +20,23 @@ tags:
 # Qwen3.8-27B-Uncensored-GGUF
 
 Uncensored [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B), published as GGUF
-quantizations with the multi-token prediction (MTP) head retained and verified.
+quantizations with the multi token prediction (MTP) head retained and verified.
 
 Refusal behaviour has been **substantially reduced**, not eliminated. See Measured
 behaviour for the numbers. Capabilities, training data, and architecture are otherwise
 unchanged.
 
-> **MTP tensors verified, not assumed.** Abliteration drops the `mtp.*` tensors: the model
-> is re-saved through transformers, which does not carry the MTP head, while `config.json`
-> still advertises it. They are grafted back from the base checkpoint and every file is
-> inspected after quantization — see Method and Verification.
+
 
 ## Method
 
 - Refusal directions removed with [Heretic](https://github.com/p-e-w/heretic), which
-  co-minimizes refusal count against KL divergence from the base model. No hand-written
+  co minimizes refusal count against KL divergence from the base model. No hand-written
   refusal-removal code, no fine-tuning, no additional training data.
-- Abliteration runs at bf16 (no 4-bit quantization); the resulting LoRA is merged into the
+- Abliteration runs at bf16 (no 4 bit quantization). the resulting LoRA is merged into the
   bf16 base, so the published weights are not a quantized round trip.
 - `mtp.*` tensors are copied verbatim from the base checkpoint after merging. Abliteration
-  never touches them — it modifies `attn.o_proj` and `mlp.down_proj` in the main stack.
+  never touches them. Instead abliteration modifies `attn.o_proj` and `mlp.down_proj` in the main stack.
 - The draft head was trained against the unmodified model, so acceptance rate may fall
   slightly. Speculative decoding verifies every token against the target, so output quality
   is unaffected.
