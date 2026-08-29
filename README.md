@@ -27,6 +27,31 @@ behaviour for the numbers. Capabilities, training data, and architecture are oth
 unchanged.
 
 
+## Table of Contents
+
+- [Method](#method)
+- [Whats here](#whats-here)
+- [Overview](#overview)
+- [Files](#files)
+- [Perplexity](#perplexity)
+  - [Baseline against the unmodified base model](#baseline-against-the-unmodified-base-model)
+  - [How the baseline was measured](#how-the-baseline-was-measured)
+- [Importance matrix](#importance-matrix)
+- [Building other low bit quants yourself](#building-other-low-bit-quants-yourself)
+  - [Third party quants](#third-party-quants)
+- [Usage](#usage)
+  - [ComfyUI](#comfyui)
+  - [llama cpp](#llama-cpp)
+- [Verification](#verification)
+- [Measured behaviour](#measured-behaviour)
+  - [How to read these](#how-to-read-these)
+  - [Caveats that matter](#caveats-that-matter)
+- [Requirements](#requirements)
+- [Limitations](#limitations)
+- [License](#license)
+- [Speculative decoding, measured on this model](#speculative-decoding-measured-on-this-model)
+  - [IQ2_M](#iq2_m)
+
 
 ## Method
 
@@ -210,13 +235,13 @@ not in this repo.
 
 Two things to know before you use it:
 
-- **It is GGUF-format despite the `.dat` extension** (`general.type = imatrix`). llama.cpp
+- **It is GGUF format despite the `.dat` extension** (`general.type = imatrix`). llama.cpp
   builds predating GGUF imatrix support will not load it.
 - **It contains no entries for `blk.64`**, the MTP block. `llama-imatrix` never activates the
   draft head during a normal forward pass, so no activations are collected for it. This
   matters below.
 
-Provenance is checkable rather than asserted: re-quantizing the f16 to Q4_K_M with this file
+Provenance is checkable rather than asserted: requantizing the f16 to Q4_K_M with this file
 reproduces the published `Qwen3.8-27B-Uncensored-Q4_K_M.gguf` to byte-identical tensors
 across all 866 tensors.
 
