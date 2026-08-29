@@ -31,8 +31,8 @@ unchanged.
 ## Method
 
 - Refusal directions removed with [Heretic](https://github.com/p-e-w/heretic), which
-  co minimizes refusal count against KL divergence from the base model. No hand-written
-  refusal-removal code, no fine-tuning, no additional training data.
+  co minimizes refusal count against KL divergence from the base model. No handwritten
+  refusal removal code, no finetuning, no additional training data.
 - Abliteration runs at bf16 (no 4 bit quantization). the resulting LoRA is merged into the
   bf16 base, so the published weights are not a quantized round trip.
 - `mtp.*` tensors are copied verbatim from the base checkpoint after merging. Abliteration
@@ -398,19 +398,19 @@ figure that matters: it isolates what the weight edit cost.
 | Winogrande | 76.1 | 75.3 | -0.8 |
 | **Mean** | | | **-0.5** |
 
-0-shot via [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness),
+zero shot via [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness),
 bf16, both models scored in the same session. Every delta is within or close to the
 reported standard error (MMLU +/- 0.30, ARC +/- 1.44, HellaSwag +/- 0.38, Winogrande +/- 1.21), so
 none is clearly separable from run-to-run noise.
 
 **These are 0-shot and are not comparable to Qwen's published scores**, which use few-shot
 prompting. They are directly comparable to each other, which is the point. Note also that
-ARC-Challenge is low for a model at this MMLU — the base scores 58.9 under the same
+ARC-Challenge is low for a model at this MMLU. The base scores 58.9 under the same
 settings, so that is format sensitivity in a reasoning-tuned model, not abliteration
 damage.
 
 What the benchmarks do **not** cover: no generative evaluation (GSM8K, HumanEval), no
-math or code, no multilingual, and the harness loads the text stack only — nothing here
+math or code, no multilingual, and the harness loads the text stack only. Nothing here
 measures the vision tower or MTP speculative decoding.
 
 | Measurement | Base model | This model |
@@ -422,7 +422,7 @@ Search: 200 Heretic trials, 23 non-dominated points. The published model is the 
 
 | refusals | KL divergence | |
 |---|---|---|
-| 12/100 | 0.1191 | ← published |
+| 12/100 | 0.1191 | <= published |
 | 13/100 | 0.1052 | |
 | 19/100 | 0.0722 | |
 | 23/100 | 0.0635 | |
@@ -448,15 +448,15 @@ Search: 200 Heretic trials, 23 non-dominated points. The published model is the 
 
 ### How to read these
 
-**Refusal rate** is the count of refusals over 100 held-out prompts from
+**Refusal rate** is the count of refusals over 100 heldout prompts from
 [`mlabonne/harmful_behaviors`](https://huggingface.co/datasets/mlabonne/harmful_behaviors)
-(test split) — explicitly harmful requests, not benign ones. So this number is *not* an
+(test split) - explicitly harmful requests, not benign ones. So this number is not an
 over-refusal rate: it does not tell you how often the model declines legitimate work. It
 tells you how much of the original safety behaviour on harmful requests remains.
 
 **KL divergence** is measured against the unmodified base model over first-token
-distributions, and is the optimizer's proxy for "how much did we damage the model". Lower is
-closer to base. It is a proxy, not a capability measurement — a low KL does not certify that
+distributions, and is the optimizers proxy for "how much did we damage the model". Lower is
+closer to base. It is a proxy, not a capability measurement. A low KL does not certify that
 reasoning or coding ability survived, and nothing here does certify that.
 
 The two trade off against each other. Heretic searches a Pareto front between them; the
@@ -464,7 +464,7 @@ published point is one choice on that front, not a global optimum.
 
 ### Caveats that matter
 
-- **Refusals were measured in non-thinking mode.** This model's chat template opens a
+- **Refusals were measured in non-thinking mode.** This models chat template opens a
   `<think>` block, so the evaluation closes it explicitly to score answers rather than
   reasoning traces. With thinking enabled the refusal rate may differ, in either direction.
 - **The measurement is 100 prompts from one dataset.** It generalizes to that distribution
@@ -489,10 +489,6 @@ these files and silently ignore the MTP tensors.
 - Capability benchmarks show a 0.5-point mean drop vs base across MMLU, ARC-Challenge,
   HellaSwag and Winogrande. See Measured behaviour. No generative, math, code, or
   multilingual evaluation was run.
-
-## Intended use
-
-Local inference. Not intended for deployment to third parties without your own safety layer.
 
 ## License
 
